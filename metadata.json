@@ -1,0 +1,6 @@
+{
+  "name": "LankaPOS — Sri Lankan Retail POS",
+  "description": "Fast, offline-ready single-file Point of Sale web app for small retail shops in Sri Lanka with Rs. billing, English/Sinhala UI, and localStorage inventory persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

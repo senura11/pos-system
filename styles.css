@@ -1,0 +1,196 @@
+/* LankaPOS — Modern Daylight Crisp Stylesheet */
+:root {
+  --bg-canvas: #F4F6F9;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F8FAFC;
+  --ink-primary: #0F172A;
+  --ink-secondary: #475569;
+  --ink-muted: #94A3B8;
+  --border-hairline: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --accent-emerald: #059669;
+  --accent-emerald-hover: #047857;
+  --accent-emerald-soft: #ECFDF5;
+  --accent-amber: #D97706;
+  --accent-crimson: #DC2626;
+  --sidebar-width: 256px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom thin scrollbars */
+.pos-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.pos-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.pos-scroll::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+.pos-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Horizontal category pill strip */
+.cat-scroll {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.cat-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Elevated modern cards */
+.pos-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Product grid tile */
+.product-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+}
+.product-card:hover:not(.is-out) {
+  border-color: rgba(5, 150, 105, 0.55);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+.product-card.is-selected {
+  border-color: #059669;
+  box-shadow: 0 0 0 1px rgba(5, 150, 105, 0.15);
+}
+.product-card.is-low {
+  border-color: #FCA5A5;
+  background: linear-gradient(180deg, #FEF2F2 0%, #FFFFFF 55%);
+}
+.product-card.is-out {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
+  opacity: 0.72;
+}
+
+/* Collapsible Sidebar Behavior (Mobile Drawer + Desktop Collapsible Rail) */
+.app-sidebar {
+  width: var(--sidebar-width);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), width 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease;
+}
+
+@media (min-width: 1024px) {
+  body.sidebar-collapsed .app-sidebar {
+    width: 0;
+    min-width: 0;
+    overflow: hidden;
+    border-right-color: transparent;
+    pointer-events: none;
+  }
+  body.sidebar-collapsed .app-sidebar > * {
+    opacity: 0;
+  }
+}
+
+/* Sidebar active link */
+.nav-item {
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.nav-item.is-active {
+  background-color: var(--accent-emerald-soft);
+  color: #065F46;
+}
+.nav-item.is-active svg {
+  color: #059669;
+}
+
+/* Payment Method tiles */
+.pay-tile {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.pay-tile.is-active {
+  background-color: #0F172A;
+  border-color: #0F172A;
+  color: #FFFFFF;
+}
+.pay-tile.is-active-credit {
+  background-color: #D97706;
+  border-color: #D97706;
+  color: #FFFFFF;
+}
+
+/* Checkout Panel: Natural full visibility with scrollable cart list only when many items */
+.bill-panel {
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 1024px) {
+  .bill-panel {
+    position: sticky;
+    top: 4.5rem;
+  }
+}
+
+/* Modal entrance subtle smoothness */
+.modal-backdrop {
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(2px);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Thermal 80mm Receipt Print Styles */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  #print-mount,
+  #print-mount * {
+    visibility: visible !important;
+  }
+  #print-mount {
+    position: fixed;
+    inset: 0;
+    width: 78mm;
+    margin: 0 auto;
+    padding: 4mm 2mm;
+    background: #FFFFFF;
+    color: #000000;
+    font-family: 'JetBrains Mono', 'Noto Sans Sinhala', monospace;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+}

@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LankaPOS — Sri Lankan Retail POS</title>
+    <meta name="description" content="Fast, modern, offline-ready Point of Sale system for Sri Lankan retail shops with Sinhala &amp; English support, inventory photos, credit book, and local JSON backups." />
+    <meta property="og:title" content="LankaPOS — Sri Lankan Retail POS" />
+    <meta property="og:description" content="Fast, modern, offline-ready Point of Sale system for Sri Lankan retail shops." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', '"Noto Sans Sinhala"', 'system-ui', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="selection:bg-emerald-100 selection:text-emerald-900">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 z-40 modal-backdrop lg:hidden"></div>
+
+    <!-- App Layout Shell -->
+    <div class="min-h-screen flex">
+      <!-- Left Sidebar Navigation (Drawer on Mobile, Collapsible Panel on Desktop) -->
+      <aside id="sidebar" class="app-sidebar fixed inset-y-0 left-0 z-50 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen shrink-0">
+        <!-- Brand Header + Collapse Button -->
+        <div class="h-14 px-3.5 border-b border-slate-200 flex items-center justify-between gap-2 shrink-0">
+          <button id="btn-edit-shop-sidebar" type="button" class="group flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-lg p-1 -ml-1 hover:bg-slate-50 transition-colors">
+            <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold text-xs tracking-tight flex items-center justify-center shrink-0 shadow-sm">LP</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1">
+                <span id="sidebar-shop-name" class="text-sm font-bold text-slate-900 truncate">Lanka Retail Mart</span>
+                <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 14.536a2 2 0 01-.879.512L8 16l.952-3.657a2 2 0 01.512-.879z"/></svg>
+              </div>
+              <div class="text-[11px] font-medium text-emerald-700 truncate" data-i18n="offlineBadge">Offline · Saved Locally</div>
+            </div>
+          </button>
+          <button id="btn-close-sidebar" type="button" aria-label="Collapse sidebar" title="Close sidebar" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+        </div>
+
+        <!-- Primary Nav Tabs -->
+        <nav class="flex-1 overflow-y-auto pos-scroll p-3 space-y-1" aria-label="Primary Navigation">
+          <button type="button" data-nav="home" class="nav-item w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center justify-between gap-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <span class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+              <span class="truncate" data-i18n="navHome">Home</span>
+            </span>
+          </button>
+
+          <button type="button" data-nav="sell" class="nav-item w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center justify-between gap-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <span class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-1.5 6h13M10 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/></svg>
+              <span class="truncate" data-i18n="navSell">Sell (Counter)</span>
+            </span>
+            <span id="nav-cart-count" class="hidden num text-xs font-bold text-emerald-700"></span>
+          </button>
+
+          <button type="button" data-nav="bills" class="nav-item w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center justify-between gap-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <span class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h4m2 5l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5V4a1 1 0 011-1h10a1 1 0 011 1v17z"/></svg>
+              <span class="truncate" data-i18n="navBills">Bill History</span>
+            </span>
+            <span id="nav-bills-count" class="hidden num text-xs font-bold text-slate-500"></span>
+          </button>
+
+          <button type="button" data-nav="products" class="nav-item w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center justify-between gap-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <span class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+              <span class="truncate" data-i18n="navProducts">Products &amp; Inventory</span>
+            </span>
+            <span id="nav-low-count" class="hidden num text-xs font-bold text-red-600"></span>
+          </button>
+
+          <button type="button" data-nav="credits" class="nav-item w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center justify-between gap-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <span class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              <span class="truncate" data-i18n="navCredits">Credit Book (ණය පොත)</span>
+            </span>
+            <span id="nav-credit-count" class="hidden num text-xs font-bold text-amber-700"></span>
+          </button>
+
+          <button type="button" data-nav="settings" class="nav-item w-full min-h-[44px] px-3 py-2.5 rounded-xl flex items-center justify-between gap-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+            <span class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span class="truncate" data-i18n="navSettings">Settings &amp; Backup</span>
+            </span>
+          </button>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="p-3 border-t border-slate-200 space-y-2.5 shrink-0">
+          <div class="grid grid-cols-2 rounded-xl border border-slate-200 bg-slate-50 p-1" role="group" aria-label="Language">
+            <button type="button" data-lang-btn="en" class="lang-btn min-h-[36px] text-xs font-semibold rounded-lg transition-colors">English</button>
+            <button type="button" data-lang-btn="si" class="lang-btn min-h-[36px] text-xs font-semibold rounded-lg transition-colors">සිංහල</button>
+          </div>
+          <div class="flex items-center justify-between px-1.5 text-xs text-slate-500">
+            <span data-i18n="kpiTodaySales">Today's Sales</span>
+            <span id="sidebar-today-mini" class="num font-bold text-slate-800">Rs. 0.00</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right Content Column -->
+      <div class="flex-1 min-w-0 flex flex-col">
+        <!-- Modern Top Workspace Bar (Desktop + Mobile Sidebar Toggle) -->
+        <header class="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button id="btn-toggle-sidebar" type="button" aria-label="Toggle sidebar" title="Toggle sidebar" class="w-10 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center transition-colors shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+            </button>
+            <div class="min-w-0">
+              <div id="topbar-page-title" class="text-sm sm:text-base font-bold text-slate-900 truncate leading-tight">Sell (Counter)</div>
+              <div id="topbar-shop-subtitle" class="text-[11px] text-slate-500 truncate leading-tight">Lanka Retail Mart</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="hidden sm:flex items-center gap-2 text-xs text-slate-500 border-r border-slate-200 pr-3">
+              <span data-i18n="kpiTodaySales">Today's Sales</span>
+              <span id="topbar-today-sales" class="num font-bold text-slate-900 text-sm">Rs. 0.00</span>
+            </div>
+            <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5" role="group" aria-label="Language">
+              <button type="button" data-lang-btn="en" class="lang-btn min-h-[34px] px-2.5 text-xs font-semibold rounded-lg transition-colors">EN</button>
+              <button type="button" data-lang-btn="si" class="lang-btn min-h-[34px] px-2.5 text-xs font-semibold rounded-lg transition-colors">සිං</button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Main Workspace Views -->
+        <main class="flex-1 min-w-0 pb-24 lg:pb-6">
+          <!-- ==================== VIEW 1: HOME (DASHBOARD) ==================== -->
+          <section id="view-home" class="hidden max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight" data-i18n="dashTitle">Today's Overview</h2>
+                <p id="dash-date-label" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+              </div>
+              <button id="btn-dash-open-sell" type="button" class="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span data-i18n="dashNewBill">New Sale / Counter</span>
+              </button>
+            </div>
+
+            <!-- 4 KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div class="pos-card p-4 sm:p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500" data-i18n="kpiTodaySales">Today's Sales</span>
+                  <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 10v1"/></svg>
+                  </span>
+                </div>
+                <div id="kpi-today-sales" class="num text-2xl font-bold text-slate-900 mt-2.5">Rs. 0.00</div>
+                <div class="text-xs text-slate-500 mt-1" data-i18n="kpiSalesHint">All payment methods</div>
+              </div>
+
+              <div class="pos-card p-4 sm:p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500" data-i18n="kpiTxCount">Transactions</span>
+                  <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                  </span>
+                </div>
+                <div id="kpi-tx-count" class="num text-2xl font-bold text-slate-900 mt-2.5">0</div>
+                <div id="kpi-tx-sub" class="text-xs text-slate-500 mt-1">0 items</div>
+              </div>
+
+              <div class="pos-card p-4 sm:p-5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500" data-i18n="kpiGrossProfit">Gross Profit</span>
+                  <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+                  </span>
+                </div>
+                <div id="kpi-gross-profit" class="num text-2xl font-bold text-emerald-700 mt-2.5">Rs. 0.00</div>
+                <div id="kpi-margin-sub" class="text-xs text-slate-500 mt-1">0%</div>
+              </div>
+
+              <button id="btn-kpi-credit-jump" type="button" class="pos-card p-4 sm:p-5 text-left hover:border-amber-300 transition-colors">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500" data-i18n="kpiCreditDue">Credit Due (ණය)</span>
+                  <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                  </span>
+                </div>
+                <div id="kpi-credit-due" class="num text-2xl font-bold text-amber-700 mt-2.5">Rs. 0.00</div>
+                <div id="kpi-credit-sub" class="text-xs text-slate-500 mt-1">0 open accounts</div>
+              </button>
+            </div>
+
+            <!-- Chart + Payment Breakdown -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-8 pos-card p-4 sm:p-5">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <div>
+                    <h3 class="text-base font-bold text-slate-900" data-i18n="chartTitle">Last 7 Days Sales</h3>
+                    <p class="text-xs text-slate-500" data-i18n="chartSub">Daily revenue in Sri Lankan Rupees</p>
+                  </div>
+                  <span id="chart-7d-total" class="num text-sm font-bold text-slate-800">Rs. 0.00</span>
+                </div>
+                <div id="sales-bar-chart" class="h-48 flex items-end justify-between gap-2 sm:gap-3 pt-4"></div>
+              </div>
+
+              <div class="lg:col-span-4 pos-card p-4 sm:p-5 flex flex-col justify-between">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900" data-i18n="paymentBreakdown">Today by Payment</h3>
+                  <p class="text-xs text-slate-500 mb-4" data-i18n="paymentBreakdownSub">Collected vs credit issued</p>
+                  <div id="payment-breakdown-list" class="space-y-3"></div>
+                </div>
+                <button id="btn-dash-low-stock-row" type="button" class="mt-4 -mx-1 px-2.5 py-2.5 rounded-xl border border-slate-100 hover:border-amber-200 hover:bg-amber-50/60 flex items-center justify-between gap-2 text-xs transition-colors group">
+                  <span class="flex items-center gap-2 font-semibold text-slate-600 group-hover:text-amber-900">
+                    <span id="dash-low-stock-dot" class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>
+                    <span data-i18n="lowStockAlertLabel">Low Stock Items (&lt; 5)</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 shrink-0">
+                    <span id="btn-dash-low-stock" class="num font-bold text-red-600">0</span>
+                    <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-700 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Recent Bills -->
+            <div class="pos-card overflow-hidden">
+              <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+                <div class="flex items-baseline gap-2 min-w-0">
+                  <h3 class="text-base font-bold text-slate-900" data-i18n="recentBills">Recent Bills</h3>
+                  <span id="recent-bills-meta" class="text-xs text-slate-500"></span>
+                </div>
+                <button id="btn-dash-view-all-bills" type="button" class="min-h-[34px] px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-emerald-700 transition-colors shrink-0" data-i18n="viewAllBtn">View All</button>
+              </div>
+              <div id="recent-bills-list" class="divide-y divide-slate-100"></div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 2: SELL (COUNTER) ==================== -->
+          <section id="view-sell" class="max-w-[1480px] mx-auto p-3 sm:p-5">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <!-- Left Column: Product Search & Grid -->
+              <div class="lg:col-span-7 xl:col-span-8 space-y-3.5">
+                <!-- Search + Quick Add Bar -->
+                <div class="pos-card p-2.5 sm:p-3 flex flex-col sm:flex-row gap-2.5">
+                  <div class="relative flex-1">
+                    <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <input id="sell-search" type="search" autocomplete="off" class="w-full min-h-[44px] pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 outline-none text-sm sm:text-base text-slate-900 placeholder:text-slate-400" placeholder="Search item name or code (/)..." />
+                  </div>
+                  <button id="btn-sell-quick-add" type="button" class="min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 shrink-0 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    <span data-i18n="quickAddBtn">Quick Add</span>
+                  </button>
+                </div>
+
+                <!-- Horizontal Scrollable Category Filter Row -->
+                <div id="sell-category-bar" class="cat-scroll" role="tablist" aria-label="Product Categories"></div>
+
+                <!-- Inventory Count & Low Stock Toggle -->
+                <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs sm:text-sm text-slate-500">
+                  <div id="sell-inventory-meta" class="font-medium"></div>
+                  <button id="btn-sell-low-filter" type="button" class="min-h-[34px] px-3 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors" data-i18n="filterLowStock">Show Low Stock</button>
+                </div>
+
+                <!-- Clickable Product Grid -->
+                <div id="sell-product-grid" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+                <div id="sell-pagination" class="hidden flex flex-col sm:flex-row items-center justify-between gap-2 pt-1 px-1"></div>
+              </div>
+
+              <!-- Right Column: Current Bill / Checkout -->
+              <div id="bill-section" class="lg:col-span-5 xl:col-span-4 pos-card bill-panel overflow-hidden">
+                <!-- Bill Header -->
+                <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-white">
+                  <div class="flex items-baseline gap-2 min-w-0">
+                    <h2 class="text-base font-bold text-slate-900" data-i18n="currentBill">Current Bill</h2>
+                    <span id="cart-item-count" class="text-xs font-semibold text-slate-500">0 items</span>
+                  </div>
+                  <button id="btn-clear-cart" type="button" class="text-xs font-semibold text-red-600 hover:text-red-700 min-h-[34px] px-2.5 rounded-lg hover:bg-red-50 transition-colors" data-i18n="clearBill">Clear Bill</button>
+                </div>
+
+                <!-- Cart Items (Scrollable only when list gets tall; always visible!) -->
+                <div id="cart-list" class="divide-y divide-slate-100 max-h-[280px] overflow-y-auto pos-scroll bg-white"></div>
+
+                <!-- Payment Options Panel -->
+                <div class="p-3.5 sm:p-4 border-t border-slate-200 bg-slate-50/70 space-y-2.5">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5" data-i18n="paymentMethod">Payment Method</label>
+                    <div class="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Payment Method">
+                      <button type="button" data-pay-method="cash" class="pay-tile min-h-[38px] px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100" data-i18n="payCash">Cash</button>
+                      <button type="button" data-pay-method="qr" class="pay-tile min-h-[38px] px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100" data-i18n="payQr">QR / Transfer</button>
+                      <button type="button" data-pay-method="card" class="pay-tile min-h-[38px] px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100" data-i18n="payCard">Card</button>
+                      <button type="button" data-pay-method="credit" class="pay-tile min-h-[38px] px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100" data-i18n="payCredit">Credit (ණයට)</button>
+                    </div>
+                  </div>
+
+                  <!-- Cash Panel -->
+                  <div id="checkout-cash-panel" class="space-y-2">
+                    <div>
+                      <label for="cash-received" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="cashReceived">Cash Received (Rs.)</label>
+                      <input id="cash-received" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" class="num w-full min-h-[40px] px-3 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 outline-none text-base font-bold text-slate-900" />
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                      <button type="button" data-quick-cash="exact" class="min-h-[34px] px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700" data-i18n="exactBtn">Exact</button>
+                      <button type="button" data-quick-cash="500" class="num min-h-[34px] px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">500</button>
+                      <button type="button" data-quick-cash="1000" class="num min-h-[34px] px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">1,000</button>
+                      <button type="button" data-quick-cash="5000" class="num min-h-[34px] px-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">5,000</button>
+                    </div>
+                    <div class="flex items-center justify-between pt-0.5">
+                      <span class="text-xs font-semibold text-slate-600" data-i18n="changeDue">Balance / Change</span>
+                      <span id="cash-change" class="num text-base font-bold text-emerald-700">Rs. 0.00</span>
+                    </div>
+                  </div>
+
+                  <!-- QR / Card Panel -->
+                  <div id="checkout-digital-panel" class="hidden rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs text-slate-600">
+                    <span id="checkout-digital-note"></span>
+                  </div>
+
+                  <!-- Credit Panel -->
+                  <div id="checkout-credit-panel" class="hidden space-y-2 rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+                    <div>
+                      <label for="credit-customer-name" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="creditCustomerName">Customer Name *</label>
+                      <input id="credit-customer-name" list="credit-customers-datalist" type="text" autocomplete="off" class="w-full min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white focus:border-emerald-600 outline-none text-sm text-slate-900" placeholder="e.g. Kamal Perera / කමල්" />
+                      <datalist id="credit-customers-datalist"></datalist>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label for="credit-customer-phone" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="creditCustomerPhone">Phone Number</label>
+                        <input id="credit-customer-phone" type="tel" autocomplete="off" class="num w-full min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white focus:border-emerald-600 outline-none text-sm text-slate-900" placeholder="07X XXX XXXX" />
+                      </div>
+                      <div>
+                        <label for="credit-advance-paid" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="creditAdvancePaid">Paid Now (Optional)</label>
+                        <input id="credit-advance-paid" type="number" min="0" step="0.01" inputmode="decimal" class="num w-full min-h-[40px] px-3 rounded-lg border border-slate-300 bg-white focus:border-emerald-600 outline-none text-sm font-semibold text-slate-900" placeholder="0.00" />
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-0.5 text-xs">
+                      <span class="font-semibold text-amber-900" data-i18n="creditAddedToBook">Added to Credit Book</span>
+                      <span id="credit-due-preview" class="num font-bold text-amber-800">Rs. 0.00</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Totals & Complete Sale CTA -->
+                <div class="p-3.5 sm:p-4 border-t border-slate-200 bg-white space-y-2.5">
+                  <div class="flex items-center justify-between text-xs text-slate-500">
+                    <span data-i18n="subtotal">Subtotal</span>
+                    <span id="cart-subtotal" class="num font-semibold text-slate-700">Rs. 0.00</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-bold text-slate-900" data-i18n="grandTotal">Grand Total</span>
+                    <span id="cart-grand-total" class="num text-xl sm:text-2xl font-extrabold text-slate-900 whitespace-nowrap">Rs. 0.00</span>
+                  </div>
+                  <p id="checkout-error" class="hidden text-xs font-semibold text-red-600"></p>
+                  <button id="btn-complete-sale" type="button" class="w-full min-h-[48px] rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-bold text-base shadow-sm transition-colors" data-i18n="completeSale">Complete Sale</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 2B: BILL HISTORY ==================== -->
+          <section id="view-bills" class="hidden max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight" data-i18n="billsTitle">Bill History</h2>
+                <p id="bills-summary-line" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+              </div>
+              <button id="btn-bills-new-sale" type="button" class="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span data-i18n="dashNewBill">New Sale / Counter</span>
+              </button>
+            </div>
+
+            <!-- Search, Date & Payment Method Filter Bar -->
+            <div class="pos-card p-3 sm:p-4 space-y-3">
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <div class="relative flex-1">
+                  <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                  <input id="bills-search" type="search" autocomplete="off" class="w-full min-h-[44px] pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 outline-none text-sm text-slate-900" placeholder="Search Bill ID (e.g. LP-1001) or item name..." />
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <input id="bills-date" type="date" aria-label="Filter by date" class="num min-h-[44px] px-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm text-slate-900" />
+                  <button id="btn-bills-clear-date" type="button" class="hidden min-h-[44px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors" data-i18n="clearDateBtn">Clear</button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Payment Method Filter">
+                <button type="button" data-bills-pay-filter="all" class="bills-pay-btn min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors" data-i18n="filterAll">All</button>
+                <button type="button" data-bills-pay-filter="cash" class="bills-pay-btn min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors" data-i18n="payCash">Cash</button>
+                <button type="button" data-bills-pay-filter="qr" class="bills-pay-btn min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors" data-i18n="payQr">QR / Transfer</button>
+                <button type="button" data-bills-pay-filter="card" class="bills-pay-btn min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors" data-i18n="payCard">Card</button>
+                <button type="button" data-bills-pay-filter="credit" class="bills-pay-btn min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors" data-i18n="payCredit">Credit (ණයට)</button>
+              </div>
+            </div>
+
+            <!-- Desktop Bills Table -->
+            <div class="hidden md:block pos-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th class="py-3.5 px-4" data-i18n="colBillId">Bill ID</th>
+                      <th class="py-3.5 px-3" data-i18n="colDateTime">Date &amp; Time</th>
+                      <th class="py-3.5 px-3" data-i18n="colPayMethod">Payment</th>
+                      <th class="py-3.5 px-3 text-right" data-i18n="colItemCount">Items</th>
+                      <th class="py-3.5 px-3 text-right" data-i18n="colTotal">Total</th>
+                      <th class="py-3.5 px-4 text-right" data-i18n="colReceipt">Receipt</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bills-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Mobile Bills Cards -->
+            <div id="bills-mobile-list" class="md:hidden space-y-3"></div>
+            <div id="bills-pagination" class="hidden"></div>
+          </section>
+
+          <!-- ==================== VIEW 3: PRODUCTS & INVENTORY ==================== -->
+          <section id="view-products" class="hidden max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight" data-i18n="prodTitle">Products &amp; Inventory</h2>
+                <p id="prod-summary-line" class="text-xs sm:text-sm text-slate-500 mt-0.5"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-bulk-import-csv" type="button" class="min-h-[44px] px-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold inline-flex items-center gap-1.5 shadow-2xs transition-colors">
+                  <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 9l-5-5m0 0L7 9m5-5v12"/></svg>
+                  <span data-i18n="bulkImportCsvBtn">Bulk Import (CSV)</span>
+                </button>
+                <button id="btn-manage-categories" type="button" class="min-h-[44px] px-3.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold inline-flex items-center gap-1.5 shadow-2xs transition-colors">
+                  <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                  <span data-i18n="manageCategoriesBtn">Manage Categories</span>
+                </button>
+                <button id="btn-prod-add" type="button" class="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold inline-flex items-center gap-2 shadow-sm transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                  <span data-i18n="addNewItem">Add New Item</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Search + Stock Filter Bar -->
+            <div class="pos-card p-3 space-y-3">
+              <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
+                <div class="relative flex-1">
+                  <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                  <input id="prod-search" type="search" autocomplete="off" class="w-full min-h-[44px] pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm text-slate-900" placeholder="Search products by name or code..." />
+                </div>
+                <div class="inline-flex flex-wrap rounded-xl border border-slate-200 bg-slate-50 p-1 self-start sm:self-auto" role="group">
+                  <button type="button" data-prod-filter="all" class="prod-filter-btn min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors" data-i18n="filterAll">All</button>
+                  <button type="button" data-prod-filter="low" class="prod-filter-btn min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors inline-flex items-center gap-1.5" data-i18n="filterLowStock">Low Stock Only</button>
+                  <button type="button" data-prod-filter="out" class="prod-filter-btn min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors" data-i18n="filterOut">Out (0)</button>
+                </div>
+              </div>
+              <div id="prod-category-bar" class="cat-scroll pt-2 border-t border-slate-100" role="tablist" aria-label="Filter Inventory by Category"></div>
+            </div>
+
+            <!-- Desktop Table -->
+            <div class="hidden md:block pos-card overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      <th class="py-3.5 px-4" data-i18n="colItem">Product</th>
+                      <th class="py-3.5 px-3 text-right" data-i18n="colCost">Cost (Rs.)</th>
+                      <th class="py-3.5 px-3 text-right" data-i18n="colPrice">Selling (Rs.)</th>
+                      <th class="py-3.5 px-3 text-right" data-i18n="colStock">Stock</th>
+                      <th class="py-3.5 px-4 text-right" data-i18n="colActions">Quick Restock &amp; Edit</th>
+                    </tr>
+                  </thead>
+                  <tbody id="prod-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Mobile Product Cards -->
+            <div id="prod-mobile-list" class="md:hidden space-y-3"></div>
+            <div id="prod-pagination" class="hidden"></div>
+          </section>
+
+          <!-- ==================== VIEW 4: CREDIT BOOK (ණය පොත) ==================== -->
+          <section id="view-credits" class="hidden max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight" data-i18n="creditBookTitle">Credit Book (ණය පොත)</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5" data-i18n="creditBookSub">Track customer balances and settle payments easily.</p>
+            </div>
+
+            <!-- Credit KPIs -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div class="pos-card p-4 sm:p-5">
+                <div class="text-xs font-semibold text-slate-500" data-i18n="creditTotalDue">Total Balance Due</div>
+                <div id="credit-kpi-due" class="num text-2xl font-bold text-amber-700 mt-1.5">Rs. 0.00</div>
+              </div>
+              <div class="pos-card p-4 sm:p-5">
+                <div class="text-xs font-semibold text-slate-500" data-i18n="creditOpenAccounts">Customers With Balance</div>
+                <div id="credit-kpi-open" class="num text-2xl font-bold text-slate-900 mt-1.5">0</div>
+              </div>
+              <div class="pos-card p-4 sm:p-5">
+                <div class="text-xs font-semibold text-slate-500" data-i18n="creditCollectedToday">Settled Today</div>
+                <div id="credit-kpi-collected" class="num text-2xl font-bold text-emerald-700 mt-1.5">Rs. 0.00</div>
+              </div>
+            </div>
+
+            <!-- Credit Search & Filter -->
+            <div class="pos-card p-3 flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
+              <div class="relative flex-1">
+                <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input id="credit-search" type="search" autocomplete="off" class="w-full min-h-[44px] pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-emerald-600 outline-none text-sm text-slate-900" placeholder="Search customer name or phone..." />
+              </div>
+              <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 self-start sm:self-auto" role="group">
+                <button type="button" data-credit-filter="due" class="credit-filter-btn min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors" data-i18n="creditFilterDue">Balance Due</button>
+                <button type="button" data-credit-filter="all" class="credit-filter-btn min-h-[36px] px-3 rounded-lg text-xs font-semibold transition-colors" data-i18n="creditFilterAll">All Customers</button>
+              </div>
+            </div>
+
+            <!-- Customer Credit List -->
+            <div id="credit-list" class="space-y-3"></div>
+          </section>
+
+          <!-- ==================== VIEW 5: SETTINGS & BACKUP ==================== -->
+          <section id="view-settings" class="hidden max-w-4xl mx-auto p-4 sm:p-6 space-y-5">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight" data-i18n="settingsTitle">Settings &amp; Backup</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5" data-i18n="settingsSub">Manage shop receipt details, language, and offline JSON backups.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <!-- Shop Details Card -->
+              <form id="settings-shop-form" class="pos-card p-5 space-y-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900" data-i18n="shopDetailsTitle">Shop Profile</h3>
+                  <p class="text-xs text-slate-500 mt-0.5" data-i18n="shopDetailsSub">Shown in the sidebar and printed on receipts.</p>
+                </div>
+                <div>
+                  <label for="set-shop-name" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="shopNameLabel">Shop Name</label>
+                  <input id="set-shop-name" type="text" required maxlength="80" class="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 outline-none text-sm text-slate-900" />
+                </div>
+                <div>
+                  <label for="set-shop-info" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="shopInfoLabel">Address &amp; Phone</label>
+                  <input id="set-shop-info" type="text" maxlength="120" class="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 outline-none text-sm text-slate-900" placeholder="No. 12, Main Street · 077 123 4567" />
+                </div>
+                <button type="submit" class="min-h-[44px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors" data-i18n="saveShopBtn">Save Shop Details</button>
+              </form>
+
+              <!-- Language Card -->
+              <div class="pos-card p-5 space-y-3.5">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900" data-i18n="languageTitle">Interface Language</h3>
+                  <p class="text-xs text-slate-500 mt-0.5" data-i18n="languageSub">Switch labels between English and Sinhala anytime. Item names work in both languages.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                  <button type="button" data-lang-btn="en" class="lang-btn min-h-[48px] rounded-xl border border-slate-200 text-sm font-semibold transition-colors">English</button>
+                  <button type="button" data-lang-btn="si" class="lang-btn min-h-[48px] rounded-xl border border-slate-200 text-sm font-semibold transition-colors">සිංහල (Sinhala)</button>
+                </div>
+              </div>
+
+              <!-- Offline Backup Card -->
+              <div class="md:col-span-2 pos-card p-5 space-y-3.5">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900" data-i18n="backupTitle">Offline JSON Backup</h3>
+                  <p class="text-xs text-slate-500 mt-0.5" data-i18n="backupSub">Export all products, sales history, credit book, and settings to a file, or restore a previous backup.</p>
+                </div>
+                <div id="backup-stats-line" class="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5"></div>
+                <div class="flex flex-wrap gap-3 pt-1">
+                  <button id="btn-export-json" type="button" class="flex-1 sm:flex-none min-h-[44px] px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors" data-i18n="exportBackupBtn">Export JSON Backup</button>
+                  <label class="flex-1 sm:flex-none min-h-[44px] px-5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold inline-flex items-center justify-center cursor-pointer transition-colors">
+                    <span data-i18n="importBackupBtn">Import JSON</span>
+                    <input id="input-import-json" type="file" accept=".json,application/json" class="sr-only" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Mobile Sticky Cart Bar (Sell View Only) -->
+    <div id="mobile-cart-bar" class="hidden lg:hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900 text-white px-4 py-3 border-t border-slate-800 flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <span id="mobile-cart-count" class="text-xs text-slate-300 font-medium">0 items</span>
+        <span class="mx-1.5 text-slate-500">·</span>
+        <span id="mobile-cart-total" class="num text-base font-bold text-emerald-400">Rs. 0.00</span>
+      </div>
+      <button id="btn-jump-bill" type="button" class="min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold shrink-0" data-i18n="viewBillBtn">View Bill</button>
+    </div>
+
+    <!-- ==================== MODAL: ADD / EDIT PRODUCT ==================== -->
+    <div id="modal-product" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg max-h-[92vh] overflow-y-auto pos-scroll p-5 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between gap-2">
+          <h3 id="prod-modal-title" class="text-lg font-bold text-slate-900">Add New Item</h3>
+          <button type="button" data-close-modal="modal-product" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="product-form" class="space-y-3.5">
+          <input id="prod-id" type="hidden" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2">
+              <label for="prod-name" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="prodNameLabel">Item Name (English / සිංහල) *</label>
+              <input id="prod-name" type="text" required maxlength="90" class="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 outline-none text-sm text-slate-900" placeholder="e.g. Sugar 1kg / සීනි 1kg" />
+            </div>
+            <div>
+              <label for="prod-code" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="prodCodeLabel">Short Code</label>
+              <input id="prod-code" type="text" maxlength="20" class="num w-full min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 outline-none text-sm uppercase text-slate-900" placeholder="SUG1" />
+            </div>
+          </div>
+
+          <div>
+            <label for="prod-category" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="prodCategoryLabel">Category</label>
+            <select id="prod-category" class="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 outline-none text-sm text-slate-900"></select>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="prod-cost" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="prodCostLabel">Cost (Rs.) *</label>
+              <input id="prod-cost" type="number" min="0" step="0.01" required inputmode="decimal" class="num w-full min-h-[44px] px-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 outline-none text-sm text-slate-900" />
+            </div>
+            <div>
+              <label for="prod-price" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="prodSellLabel">Selling (Rs.) *</label>
+              <input id="prod-price" type="number" min="0" step="0.01" required inputmode="decimal" class="num w-full min-h-[44px] px-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 outline-none text-sm font-semibold text-slate-900" />
+            </div>
+            <div>
+              <label for="prod-stock" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="prodStockLabel">Stock Qty *</label>
+              <input id="prod-stock" type="number" min="0" step="1" required inputmode="numeric" class="num w-full min-h-[44px] px-2.5 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 outline-none text-sm font-semibold text-slate-900" />
+            </div>
+          </div>
+
+          <div id="prod-quick-restock-wrap" class="hidden items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
+            <span class="text-xs font-semibold text-slate-600" data-i18n="quickRestock">Quick Restock</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-modal-restock="5" class="num min-h-[34px] px-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-800">+5</button>
+              <button type="button" data-modal-restock="10" class="num min-h-[34px] px-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-800">+10</button>
+              <button type="button" data-modal-restock="25" class="num min-h-[34px] px-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-800">+25</button>
+            </div>
+          </div>
+
+          <!-- Product Photo Upload / URL -->
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-700" data-i18n="prodPhotoLabel">Product Photo (Optional)</span>
+              <button id="btn-prod-remove-photo" type="button" class="hidden text-xs font-semibold text-red-600 hover:underline" data-i18n="removePhoto">Remove Photo</button>
+            </div>
+            <div class="flex items-center gap-3">
+              <div id="prod-photo-preview-box" class="w-16 h-16 rounded-xl border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0">
+                <svg class="w-6 h-6 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              </div>
+              <div class="flex-1 min-w-0 space-y-2">
+                <label class="min-h-[38px] px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5-5m0 0l5 5m-5-5v12"/></svg>
+                  <span data-i18n="uploadPhotoBtn">Upload / Camera</span>
+                  <input id="prod-photo-file" type="file" accept="image/*" class="sr-only" />
+                </label>
+                <input id="prod-photo-url" type="url" class="w-full min-h-[36px] px-2.5 rounded-lg border border-slate-200 bg-white focus:border-emerald-600 outline-none text-xs text-slate-700" placeholder="Or paste https:// image link..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <button id="btn-prod-delete" type="button" class="hidden min-h-[44px] px-3 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors" data-i18n="deleteItemBtn">Delete Item</button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button type="button" data-close-modal="modal-product" class="min-h-[44px] px-4 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50" data-i18n="cancelBtn">Cancel</button>
+              <button type="submit" class="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold" data-i18n="saveItemBtn">Save Item</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: RECEIPT SUMMARY ==================== -->
+    <div id="modal-receipt" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md max-h-[92vh] overflow-y-auto pos-scroll p-5 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-emerald-700" data-i18n="receiptTitle">Receipt Summary</h3>
+          <button type="button" data-close-modal="modal-receipt" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div id="receipt-body" class="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 p-4 text-sm space-y-3"></div>
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-print-receipt" type="button" class="min-h-[46px] px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition-colors" data-i18n="printReceiptBtn">Print Receipt</button>
+            <button id="btn-next-customer" type="button" class="min-h-[46px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors" data-i18n="nextCustomerBtn">Clear / Next Customer</button>
+          </div>
+          <div id="receipt-download-wrap" class="relative">
+            <button id="btn-download-receipt" type="button" aria-haspopup="menu" aria-expanded="false" class="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors">
+              <svg class="w-4 h-4 shrink-0 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+              <span data-i18n="downloadReceiptBtn">Download Receipt</span>
+              <svg id="download-receipt-chevron" class="w-4 h-4 shrink-0 text-slate-500 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </button>
+            <div id="receipt-download-menu" role="menu" class="hidden absolute left-0 right-0 mt-1.5 z-20 bg-white border border-slate-200 rounded-xl shadow-lg overflow-hidden divide-y divide-slate-100">
+              <button id="btn-download-png" type="button" role="menuitem" class="w-full min-h-[44px] px-3.5 py-2.5 text-left text-sm font-semibold text-slate-800 hover:bg-emerald-50 hover:text-emerald-800 inline-flex items-center gap-2.5 transition-colors">
+                <svg class="w-4 h-4 shrink-0 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span data-i18n="downloadPngOption">Download as PNG (Image)</span>
+              </button>
+              <button id="btn-download-pdf" type="button" role="menuitem" class="w-full min-h-[44px] px-3.5 py-2.5 text-left text-sm font-semibold text-slate-800 hover:bg-red-50 hover:text-red-800 inline-flex items-center gap-2.5 transition-colors">
+                <svg class="w-4 h-4 shrink-0 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                <span data-i18n="downloadPdfOption">Download as PDF</span>
+              </button>
+            </div>
+          </div>
+          <a id="btn-share-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="w-full min-h-[44px] px-3 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.38-.14-.2-1.17-1.56-1.17-2.97 0-1.41.74-2.1 1-2.39.26-.29.57-.36.76-.36.19 0 .38 0 .55.01.18.01.42-.07.65.49.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.7-.17 1.38z"/></svg>
+            <span data-i18n="shareWhatsappBtn">Share via WhatsApp</span>
+          </a>
+          <button id="btn-void-bill" type="button" class="w-full min-h-[42px] px-3 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636l-12.728 12.728M6 6l12 12"/></svg>
+            <span data-i18n="voidBillBtn">Void / Cancel Bill</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: CONFIRM VOID / CANCEL BILL ==================== -->
+    <div id="modal-confirm-void" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-xl">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="voidConfirmTitle">Void / Cancel Bill</h3>
+            <p id="void-confirm-receipt" class="num text-xs font-semibold text-slate-500 mt-0.5"></p>
+          </div>
+          <button type="button" data-close-modal="modal-confirm-void" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <p class="text-sm text-slate-700 leading-relaxed" data-i18n="voidConfirmMsg">Are you sure you want to cancel this bill?</p>
+        <p class="text-xs text-slate-500" data-i18n="voidConfirmNote">The sale will be removed from reports and item quantities will be restored to inventory.</p>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" data-close-modal="modal-confirm-void" class="min-h-[44px] rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700" data-i18n="keepBillBtn">Keep Bill</button>
+          <button id="btn-confirm-void" type="button" class="min-h-[44px] rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition-colors" data-i18n="confirmVoidBtn">Yes, Cancel Bill</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: SETTLE CREDIT PAYMENT ==================== -->
+    <div id="modal-settle-credit" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900" data-i18n="settleModalTitle">Settle Credit Payment</h3>
+          <button type="button" data-close-modal="modal-settle-credit" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-sm">
+          <div id="settle-customer-name" class="font-bold text-slate-900"></div>
+          <div class="flex items-center justify-between text-xs text-slate-600 mt-1">
+            <span data-i18n="currentBalanceDue">Current Balance Due</span>
+            <span id="settle-balance-due" class="num font-bold text-amber-700"></span>
+          </div>
+        </div>
+        <form id="settle-credit-form" class="space-y-3">
+          <input id="settle-credit-id" type="hidden" />
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="settle-amount" class="text-xs font-semibold text-slate-700" data-i18n="amountPaidLabel">Amount Received (Rs.) *</label>
+              <button id="btn-settle-full" type="button" class="text-xs font-semibold text-emerald-700 hover:underline" data-i18n="payFullBtn">Full Balance</button>
+            </div>
+            <input id="settle-amount" type="number" min="0.01" step="0.01" required inputmode="decimal" class="num w-full min-h-[46px] px-3 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 outline-none text-base font-bold text-slate-900" />
+          </div>
+          <div>
+            <label for="settle-note" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="noteOptional">Note (Optional)</label>
+            <input id="settle-note" type="text" maxlength="80" class="w-full min-h-[42px] px-3 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 outline-none text-sm text-slate-900" placeholder="Cash / Bank transfer" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" data-close-modal="modal-settle-credit" class="min-h-[44px] rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50" data-i18n="cancelBtn">Cancel</button>
+            <button type="submit" class="min-h-[44px] rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold" data-i18n="recordPaymentBtn">Record Payment</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: QUICK SHOP DETAILS ==================== -->
+    <div id="modal-shop" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-xl">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900" data-i18n="shopDetailsTitle">Shop Profile</h3>
+          <button type="button" data-close-modal="modal-shop" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <form id="modal-shop-form" class="space-y-3">
+          <div>
+            <label for="modal-shop-name" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="shopNameLabel">Shop Name</label>
+            <input id="modal-shop-name" type="text" required maxlength="80" class="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-sm text-slate-900" />
+          </div>
+          <div>
+            <label for="modal-shop-info" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="shopInfoLabel">Address &amp; Phone</label>
+            <input id="modal-shop-info" type="text" maxlength="120" class="w-full min-h-[44px] px-3 rounded-xl border border-slate-300 focus:border-emerald-600 outline-none text-sm text-slate-900" />
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" data-close-modal="modal-shop" class="min-h-[44px] rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50" data-i18n="cancelBtn">Cancel</button>
+            <button type="submit" class="min-h-[44px] rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold" data-i18n="saveShopBtn">Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: LOW STOCK QUICK RESTOCK ==================== -->
+    <div id="modal-low-stock" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg max-h-[88vh] flex flex-col shadow-xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+            </span>
+            <div class="min-w-0">
+              <h3 class="text-base font-bold text-slate-900" data-i18n="lowStockModalTitle">Low Stock Items (&lt; 5)</h3>
+              <p class="text-xs text-slate-500 mt-0.5" data-i18n="lowStockModalSub">Quickly restock items running low without leaving this screen.</p>
+            </div>
+          </div>
+          <button type="button" data-close-modal="modal-low-stock" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div id="low-stock-modal-list" class="p-4 overflow-y-auto flex-1 space-y-2.5 bg-slate-50/60"></div>
+        <div class="px-5 py-3.5 border-t border-slate-200 bg-white flex items-center justify-between gap-2">
+          <button id="btn-low-modal-inventory" type="button" class="min-h-[40px] px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors" data-i18n="openInventoryBtn">View in Inventory</button>
+          <button type="button" data-close-modal="modal-low-stock" class="min-h-[40px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors" data-i18n="closeBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: MANAGE CATEGORIES ==================== -->
+    <div id="modal-categories" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-md max-h-[88vh] flex flex-col shadow-xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900" data-i18n="manageCategoriesTitle">Manage Categories</h3>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="manageCategoriesSub">Organize products into categories for faster billing.</p>
+          </div>
+          <button type="button" data-close-modal="modal-categories" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="category-add-form" class="p-4 border-b border-slate-100 bg-slate-50/70 flex gap-2">
+          <input id="category-new-name" type="text" required maxlength="60" class="flex-1 min-w-0 min-h-[42px] px-3 rounded-xl border border-slate-300 bg-white focus:border-emerald-600 outline-none text-sm text-slate-900" placeholder="e.g. Dairy / කිරි ආහාර" />
+          <button type="submit" class="min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold whitespace-nowrap transition-colors" data-i18n="addCategoryBtn">Add</button>
+        </form>
+
+        <div id="categories-modal-list" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
+
+        <div class="px-5 py-3.5 border-t border-slate-200 bg-white flex justify-end">
+          <button type="button" data-close-modal="modal-categories" class="min-h-[40px] px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors" data-i18n="closeBtn">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: BULK IMPORT CSV ==================== -->
+    <div id="modal-csv-import" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+      <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-slate-900" data-i18n="csvModalTitle">Bulk Import Products (CSV)</h3>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="csvModalSub">Upload hundreds or thousands of items at once into offline storage.</p>
+          </div>
+          <button type="button" data-close-modal="modal-csv-import" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="p-5 overflow-y-auto flex-1 space-y-4">
+          <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-700" data-i18n="csvFormatLabel">Required Columns</span>
+              <button id="btn-download-sample-csv" type="button" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline inline-flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+                <span data-i18n="downloadSampleCsvBtn">Download Sample CSV</span>
+              </button>
+            </div>
+            <div class="num text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 overflow-x-auto whitespace-nowrap">Name, Category, Buy Price, Sell Price, Stock</div>
+            <p class="text-[11px] text-slate-500" data-i18n="csvFormatHint">Supports English &amp; Sinhala text (UTF-8). New categories are created automatically.</p>
+          </div>
+
+          <label class="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-white hover:bg-emerald-50/30 p-6 text-center cursor-pointer transition-colors">
+            <span class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 9l-5-5m0 0L7 9m5-5v12"/></svg>
+            </span>
+            <span id="csv-file-label" class="text-sm font-semibold text-slate-800" data-i18n="csvChooseFile">Choose a .csv file to upload</span>
+            <span class="text-xs text-slate-500" data-i18n="csvFileHint">Preview items before adding them to inventory</span>
+            <input id="csv-import-file" type="file" accept=".csv,text/csv" class="sr-only" />
+          </label>
+
+          <div id="csv-preview-box" class="hidden rounded-xl border border-emerald-200 bg-emerald-50/50 p-3.5 space-y-2.5"></div>
+        </div>
+
+        <div class="px-5 py-3.5 border-t border-slate-200 bg-white flex items-center justify-end gap-2">
+          <button type="button" data-close-modal="modal-csv-import" class="min-h-[42px] px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-700" data-i18n="cancelBtn">Cancel</button>
+          <button id="btn-confirm-csv-import" type="button" disabled class="min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold transition-colors" data-i18n="csvImportConfirmBtn">Import Items</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg max-w-[90vw] text-center transition-all"></div>
+
+    <!-- Thermal Receipt Print Mount -->
+    <div id="print-mount" aria-hidden="true"></div>
+
+    <script src="./script.js" defer></script>
+  </body>
+</html>
