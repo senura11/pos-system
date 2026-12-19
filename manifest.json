@@ -1,0 +1,14 @@
+{
+  "background_color": "#ffffff",
+  "description": "Fast, modern, offline-ready Point of Sale system for Sri Lankan retail shops with Sinhala &amp; English support, inventory management, credit book, and local JSON backups.",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "GamageStore",
+  "orientation": "any",
+  "scope": "https://senura11.github.io/pos-system/",
+  "short_name": "GamageStore",
+  "start_url": "https://senura11.github.io/pos-system/",
+  "theme_color": "#ffffff",
+  "id": "https://senura11.github.io/pos-system/",
+  "lang": "si"
+}
