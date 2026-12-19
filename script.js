@@ -59,7 +59,7 @@
       payQr: 'QR / Transfer',
       payCard: 'Card',
       payCredit: 'Credit (ණයට)',
-      cashReceived: 'Cash Received (Rs.)',
+      cashReceived: 'Cash Received (Rs.) *',
       exactBtn: 'Exact',
       changeDue: 'Balance / Change',
       creditCustomerName: 'Customer Name *',
@@ -139,6 +139,7 @@
       itemWord: 'item',
       qrNotice: 'Verify the QR / Bank transfer confirmation before completing the sale.',
       cardNotice: 'Confirm card terminal approval before completing the sale.',
+      errCashReq: 'Please enter the Cash Received amount (or tap Exact).',
       errCashShort: 'Cash received is less than the Grand Total.',
       errCustomerReq: 'Please enter the customer name for a Credit (ණයට) sale.',
       errAdvanceHigh: 'Paid Now amount cannot exceed the Grand Total.',
@@ -270,7 +271,7 @@
       payQr: 'QR / බැංකු',
       payCard: 'කාඩ්පත්',
       payCredit: 'ණයට (Credit)',
-      cashReceived: 'ලැබුණු මුදල (Rs.)',
+      cashReceived: 'ලැබුණු මුදල (Rs.) *',
       exactBtn: 'නියමිත මුදල',
       changeDue: 'ඉතිරි මුදල',
       creditCustomerName: 'පාරිභෝගිකයාගේ නම *',
@@ -350,6 +351,7 @@
       itemWord: 'භාණ්ඩය',
       qrNotice: 'විකිණීම සම්පූර්ණ කිරීමට පෙර QR / බැංකු මාරු තහවුරු වී ඇති බව පරීක්ෂා කරන්න.',
       cardNotice: 'විකිණීම සම්පූර්ණ කිරීමට පෙර කාඩ්පත් ගෙවීම අනුමත වූ බව තහවුරු කරන්න.',
+      errCashReq: 'කරුණාකර ලැබුණු මුදල ඇතුළත් කරන්න (හෝ "නියමිත මුදල" ඔබන්න).',
       errCashShort: 'ලැබුණු මුදල මුළු එකතුවට වඩා අඩුයි.',
       errCustomerReq: 'ණයට විකිණීම සඳහා පාරිභෝගිකයාගේ නම ඇතුළත් කරන්න.',
       errAdvanceHigh: 'දැන් ගෙවූ මුදල මුළු එකතුව ඉක්මවිය නොහැක.',
@@ -1538,6 +1540,7 @@
   function updateCheckoutCalculations() {
     const total = getCartTotal();
     $('checkout-error').classList.add('hidden');
+    $('cash-received').classList.remove('border-red-500', 'ring-2', 'ring-red-500/20');
 
     if (state.paymentMethod === 'cash') {
       const raw = $('cash-received').value;
@@ -1628,11 +1631,21 @@
     let creditDueAdded = 0;
 
     if (state.paymentMethod === 'cash') {
-      const raw = $('cash-received').value.trim();
-      cashReceived = raw === '' ? total : Number(raw);
-      if (Number.isNaN(cashReceived) || cashReceived < total) {
+      const cashInput = $('cash-received');
+      const raw = cashInput.value.trim();
+      if (raw === '') {
+        errEl.textContent = t('errCashReq');
+        errEl.classList.remove('hidden');
+        cashInput.classList.add('border-red-500', 'ring-2', 'ring-red-500/20');
+        cashInput.focus();
+        return;
+      }
+      cashReceived = Number(raw);
+      if (!Number.isFinite(cashReceived) || cashReceived < total) {
         errEl.textContent = t('errCashShort');
         errEl.classList.remove('hidden');
+        cashInput.classList.add('border-red-500', 'ring-2', 'ring-red-500/20');
+        cashInput.focus();
         return;
       }
       change = cashReceived - total;
